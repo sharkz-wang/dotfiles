@@ -3,6 +3,11 @@
 nnoremap <C-s> :w<cr>
 nnoremap <C-q> :q<cr>
 
+" Set GVim font
+if has('gui_running')
+	set guifont=Consolas\ 16
+endif
+
 " Fetch vundle repo into vim runtime dir if it hasn't been installed yet
 let s:is_win = has('win32') || has('win64')
 let s:home_dir = expand('~')
