@@ -3,15 +3,24 @@
 nnoremap <C-s> :w<cr>
 nnoremap <C-q> :q<cr>
 
-" Fetch vundle repo into .vim if it hasn't been installed yet
-let first_time_install = 0
-let vundle_readme = expand('~/.vim/bundle/vundle/README.md')
+" Fetch vundle repo into vim runtime dir if it hasn't been installed yet
+let s:is_win = has('win32') || has('win64')
+let s:home_dir = expand('~')
+let s:vim_dir = s:home_dir . (s:is_win ? '/vimfiles' : '/.vim')
+let s:bundle_dir = s:vim_dir . '/bundle'
+let s:vundle_dir = s:bundle_dir . '/vundle'
+let s:vundle_autoload = s:vundle_dir . '/autoload/vundle.vim'
 
-if !filereadable(vundle_readme)
+let first_time_install = 0
+if !filereadable(s:vundle_autoload)
 	echo "Installing Vundle..\n"
-	silent !mkdir -p ~/.vim/bundle
-	silent !git clone https://github.com/gmarik/vundle ~/.vim/bundle/vundle
-	let first_time_install = 1 
+	if !isdirectory(s:bundle_dir)
+		call mkdir(s:bundle_dir, 'p')
+	endif
+	call system('git clone https://github.com/gmarik/vundle ' . shellescape(s:vundle_dir))
+	if filereadable(s:vundle_autoload)
+		let first_time_install = 1
+	endif
 endif
 " End installing vundle
 
@@ -19,55 +28,57 @@ endif
 set nocompatible              " be improved
 filetype off                  " required!
 
-set rtp+=~/.vim/bundle/vundle
-call vundle#begin()
+if filereadable(s:vundle_autoload)
+	execute 'set rtp+=' . fnameescape(s:vundle_dir)
+	call vundle#begin(s:bundle_dir)
 
-" Start loading bundles
-" let Vundle manage Vundle
-" required!
-Plugin 'gmarik/vundle'
+	" Start loading bundles
+	" let Vundle manage Vundle
+	" required!
+	Plugin 'gmarik/vundle'
 
-Plugin 'Lokaltog/vim-easymotion'
-Plugin 'kshenoy/vim-signature'
-Plugin 'nathanaelkane/vim-indent-guides'
+	Plugin 'Lokaltog/vim-easymotion'
+	Plugin 'kshenoy/vim-signature'
+	Plugin 'nathanaelkane/vim-indent-guides'
 
-Plugin 'scrooloose/nerdtree'
-Plugin 'jistr/vim-nerdtree-tabs'
-Plugin 'viewdoc'
+	Plugin 'scrooloose/nerdtree'
+	Plugin 'jistr/vim-nerdtree-tabs'
+	Plugin 'viewdoc'
 
-Plugin 'wolfpython/cscope_map.vim'
-Plugin 'taglist.vim'
-Plugin 'a.vim'
+	Plugin 'wolfpython/cscope_map.vim'
+	Plugin 'taglist.vim'
+	Plugin 'a.vim'
 
-Plugin 'c9s/gsession.vim'
+	Plugin 'c9s/gsession.vim'
 
-Plugin 'ag.vim'
-Plugin 'ctrlp.vim'
+	Plugin 'ag.vim'
+	Plugin 'ctrlp.vim'
 
-Plugin 'SingleCompile'
+	Plugin 'SingleCompile'
 
-Plugin 'tpope/vim-surround'
-Plugin 'scrooloose/nerdcommenter'
-Plugin 'michaeljsmith/vim-indent-object'
+	Plugin 'tpope/vim-surround'
+	Plugin 'scrooloose/nerdcommenter'
+	Plugin 'michaeljsmith/vim-indent-object'
 
-Plugin 'tpope/vim-fugitive'
+	Plugin 'tpope/vim-fugitive'
 
-Plugin 'preservim/vim-markdown'
+	Plugin 'preservim/vim-markdown'
 
-"Plugin 'Valloric/YouCompleteMe'
-Plugin 'Shougo/neocomplete.vim'
-Plugin 'Shougo/neosnippet'
-Plugin 'Rip-Rip/clang_complete'
+	"Plugin 'Valloric/YouCompleteMe'
+	Plugin 'Shougo/neocomplete.vim'
+	Plugin 'Shougo/neosnippet'
+	Plugin 'Rip-Rip/clang_complete'
 
-"Plugin 'SirVer/ultisnips'
-Plugin 'honza/vim-snippets'
+	"Plugin 'SirVer/ultisnips'
+	Plugin 'honza/vim-snippets'
 
-Plugin 'ap/vim-css-color'
+	Plugin 'ap/vim-css-color'
 
-Plugin 'molokai'
-" End loading bundles
+	Plugin 'molokai'
+	" End loading bundles
 
-call vundle#end()
+	call vundle#end()
+endif
 
 filetype plugin indent on     " required!
 "End vundle configurations
