@@ -8,6 +8,50 @@ if has('gui_running')
 	set guifont=Consolas\ 16
 endif
 
+" Enable clipboard sharing on Windows, GVim, and Linux terminal (tmux / OSC 52)
+if has('clipboard') && (has('win32') || has('win64') || has('gui_running'))
+	if has('unnamedplus')
+		set clipboard=unnamed,unnamedplus
+	else
+		set clipboard=unnamed
+	endif
+elseif has('unix') && !has('gui_running') && exists('##TextYankPost')
+	function! s:Osc52Yank(event) abort
+		if a:event.operator !=# 'y'
+			return
+		endif
+		let l:text = join(a:event.regcontents, "\n")
+		if !empty($TMUX) && executable('tmux')
+			call system('tmux load-buffer -w -', l:text)
+			if v:shell_error == 0
+				return
+			endif
+		endif
+		if !executable('base64')
+			return
+		endif
+		let l:b64 = substitute(system('base64', l:text), '[\r\n]', '', 'g')
+		if v:shell_error != 0
+			return
+		endif
+		if !empty($TMUX)
+			let l:osc = "\ePtmux;\e\e]52;c;" . l:b64 . "\x07\e\\"
+		else
+			let l:osc = "\e]52;c;" . l:b64 . "\x07"
+		endif
+		if exists('*echoraw')
+			call echoraw(l:osc)
+		elseif filewritable('/dev/tty')
+			call writefile([l:osc], '/dev/tty', 'b')
+		endif
+	endfunction
+
+	augroup osc52_clipboard
+		autocmd!
+		autocmd TextYankPost * call s:Osc52Yank(v:event)
+	augroup END
+endif
+
 " Fetch vundle repo into vim runtime dir if it hasn't been installed yet
 let s:is_win = has('win32') || has('win64')
 let s:home_dir = expand('~')
