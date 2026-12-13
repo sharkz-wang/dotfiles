@@ -5,8 +5,10 @@ CoordMode("Mouse")
 SetTitleMatchMode("RegEx")
 DetectHiddenWindows true
 
-^!-::toggle_app(".*default\.ahk.*", 'gvim ' EnvGet("USERPROFILE") '\default.ahk')
-^!=::BlinkFrame(), Sleep(500), Reload()
+^!+q::ForceKillFocusedWindow()
+
+^!-::toggle_app(".*default\.ahk.*\- GVIM", 'gvim ' EnvGet("USERPROFILE") '\default.ahk')
+^!=::BlinkFrame(), Sleep(500), Reload(), Run(A_ComSpec "taskkill /f /im kanata.exe & start kanata.exe")
 
 ^#j::SendInput("{Down}")
 ^#k::SendInput("{Up}")
@@ -37,6 +39,10 @@ DetectHiddenWindows true
 ^#[::SendInput("{PgUp}")
 ^#]::SendInput("{PgDn}")
 
+^#+backspace::SendInput("!{Left}")
+^#+[::SendInput("!{Left}")
+^#+]::SendInput("!{Right}")
+
 ^#+h::SendInput("!{Left}")
 ^#+l::SendInput("!{Right}")
 ^#+k::SendInput("!{Up}")
@@ -46,13 +52,14 @@ DetectHiddenWindows true
 
 ^!h::SnapWindow("left")
 ^!l::SnapWindow("right")
+^!k::SendInput("#{Up}")
 
 ^!s:: FocusOtherMonitor()
 
 !^q::SendInput("!{F4}")
 !^f::SendInput("{F11}")
 
-^!enter::SwapMonitors(1, 2)
+;; ^!enter::SwapMonitors(1, 2)
 
 ^!+f::HideTaskbar()
 !^d::Run(".\Downloads")
@@ -63,19 +70,16 @@ DetectHiddenWindows true
 ^!+-::Send("{Volume_Down}")
 ^!+=::Send("{Volume_Up}")
 
-^!esc::toggle_app(".*Yazi: .*", "wezterm-gui start -- yazi ' EnvGet("USERPROFILE") '\Downloads')
+^!esc::toggle_app(".*Yazi: .*", 'wezterm-gui start -- yazi ' EnvGet("USERPROFILE") '\Downloads')
 !^Backspace::toggle_app(".*Obsidian.*", "Obsidian")
-^Enter::toggle_app('.*\.pdf.*', 'sioyek')
-^!Rshift::RunCentered("chrome --new-window --app=https://www.youtube.com", '.*YouTube$')
+^Enter::toggle_app('.*ssh\.exe.*', 'wezterm-gui start -- ssh -p2222 wsl2')
+^!Enter::toggle_app('.*Herdr.*', 'herdr-app.exe')
+
 ^#s::Run("chrome")
 
 +Backspace::SetInputLang(0x0409)
 ^+Backspace::SetInputLang(0x0404), Send("^+{7}")
 ^+Enter::SetInputLang(0x0404), Send("^+{8}")
-
-!+h::Run(A_ComSpec " /c task calendar && pause")
-!+j::Run(A_ComSpec " /c it-open-url-bookmark.cmd")
-!+w::Run(A_ComSpec ' /c buku -w "gvim -f"')
 
 toggle_app(title_regex, app_cmd) {
 	if WinActive(title_regex) {
@@ -701,4 +705,24 @@ PulseRing(cx, cy, size := 180, ms := 200, rgb := 0x008c8c, penW := 5) {
     DllCall("DeleteDC", "ptr", hdc)
     DllCall("ReleaseDC", "ptr", 0, "ptr", hdcScreen)
     g.Destroy()
+}
+
+ForceKillFocusedWindow() {
+
+    hwnd := WinExist("A")
+    if !hwnd
+        return
+
+    pid := WinGetPID("ahk_id " hwnd)
+    if !pid
+        return
+
+    title := WinGetTitle("ahk_id " hwnd)
+    proc := WinGetProcessName("ahk_id " hwnd)
+
+    msg := "Force kill process?`n`nProcess: " proc " (PID " pid ")`nWindow: " title
+    if MsgBox(msg, "Confirm Force Kill", "YesNo Icon! Default2 0x1000") = "Yes" {
+        if !ProcessClose(pid)
+            Run('taskkill /F /PID ' pid, , "Hide")
+    }
 }
