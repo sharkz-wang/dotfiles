@@ -5,6 +5,32 @@ CoordMode("Mouse")
 SetTitleMatchMode("RegEx")
 DetectHiddenWindows true
 
+OnClipboardChange(HandleClipboardChange)
+HandleClipboardChange(dataType) {
+
+    BlinkFrame("008C8C")
+    static busy := false
+
+    if (busy || !dataType)
+        return
+
+    busy := true
+    try {
+
+        if (dataType != 1)
+            return
+
+        content := A_Clipboard
+        switch {
+            ; case RegExMatch(content, "^https?://"):
+            ;     ...
+            default:
+        }
+    } finally {
+        busy := false
+    }
+}
+
 ^!+q::ForceKillFocusedWindow()
 
 ^!-::toggle_app(".*default\.ahk.*\- GVIM", 'gvim ' EnvGet("USERPROFILE") '\default.ahk')
